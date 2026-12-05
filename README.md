@@ -6,9 +6,8 @@
 
 ## English
 
-Linux version of the **Python 3.13 Light Portable** package (Polish:
-*Lekki* — "light"; originally for Windows, from the Dropbox folder
-`Python-3.13-Lekki-Portable-Win64`). The `.bat` scripts
+Linux version of the **Python 3.13 Lightweight Portable** package
+(originally for Windows, from Dropbox). The `.bat` scripts
 were rewritten to `sh` and to **fish**, and `netflix.py` was first copied
 byte for byte, then minimally patched for Linux (see the note at the bottom).
 
@@ -97,9 +96,8 @@ like the original.
 
 ## Polski
 
-Linuxowa wersja paczki **Python 3.13 Lekki Portable** (*Lekki* to po angielsku
-*Light*, czyli lekka wersja; oryginalnie na Windows, z folderu Dropbox
-`Python-3.13-Lekki-Portable-Win64`). Skrypty `.bat` zostały
+Linuxowa wersja paczki **Python 3.13 Mało Waży Portable** (oryginalnie na
+Windows, z folderu Dropbox `Python-3.13-Lekki-Portable-Win64`). Skrypty `.bat` zostały
 przepisane na `sh` i na **fish**, a `netflix.py` najpierw skopiowano bajt
 w bajt, a potem minimalnie poprawiono pod Linuxa (patrz sekcja na dole).
 
