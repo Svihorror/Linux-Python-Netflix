@@ -4,7 +4,7 @@
 #   chcp 65001            -> PYTHONUTF8=1 (konsola Linux jest UTF-8)
 #   cd /d "%~dp0"         -> cd do katalogu tego skryptu (Python/Scripts)
 #   pythonw.exe           -> zwykly python uruchomiony w tle (nohup ... &)
-#   start "" pythonw ...  -> nohup python netflix.py >/dev/null 2>&1 &
+#   start "" pythonw ...  -> nohup python netflix.py >>Netflix.log 2>&1 &
 #
 # Kolejnosc szukania Pythona (jak w .bat najpierw przenosny, potem z PATH):
 #   1. Python/bin/python            (Linux Python 3.13 z install_python_3.13.sh)
@@ -64,5 +64,8 @@ if ! "$PY_EXE" -c "import selenium" >/dev/null 2>&1; then
 fi
 
 # Odpowiednik: start "" "%PYW_EXE%" "%~dp0netflix.py"
-nohup "$PY_EXE" "$SCRIPT_DIR/netflix.py" "$@" >/dev/null 2>&1 &
+# Na Linuxie stdout/stderr trafia do Netflix.log (pythonw w .bat chowal wszystko).
+LOG_FILE="$SCRIPT_DIR/Netflix.log"
+nohup "$PY_EXE" "$SCRIPT_DIR/netflix.py" "$@" >>"$LOG_FILE" 2>&1 &
 echo "Netflix uruchomiony w tle (Python: $PY_EXE)"
+echo "Log bledow: $LOG_FILE"

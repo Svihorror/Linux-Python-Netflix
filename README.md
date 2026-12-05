@@ -2,8 +2,8 @@
 
 Linuxowa wersja paczki **Python 3.13 Lekki Portable** (oryginalnie na Windows,
 z Dropboxa: `Python-3.13-Lekki-Portable-Win64`). Skrypty `.bat` zostały
-przepisane na `sh` i na **fish**, a plik `netflix.py` został skopiowany
-**bajt w bajt bez żadnych zmian** (nie ruszany).
+przepisane na `sh` i na **fish**, a `netflix.py` najpierw skopiowano bajt
+w bajt, a potem minimalnie poprawiono pod Linuxa (patrz sekcja na dole).
 
 ## Struktura
 
@@ -16,7 +16,7 @@ Python/
 ├── Start_REPL.sh               # odpowiednik Start_REPL.bat
 ├── Start_REPL.fish
 └── Scripts/
-    ├── netflix.py              # oryginał z Dropboxa, nietknięty
+    ├── netflix.py              # oryginał z Dropboxa + minimalna poprawka Linux
     ├── Start_Netflix.sh        # odpowiednik Start_Netflix.bat
     └── Start_Netflix.fish
 ```
@@ -52,7 +52,8 @@ Jak `.bat`, launcher:
    `python3`/`python` z PATH,
 2. sprawdza `import selenium` i w razie potrzeby instaluje selenium przez pip
    (odpowiednik fragmentu `.bat` z `errorlevel`),
-3. uruchamia `netflix.py` w tle (odpowiednik `start "" pythonw ...`).
+3. uruchamia `netflix.py` w tle (odpowiednik `start "" pythonw ...`),
+   zapisując jego wyjście do `Python/Scripts/Netflix.log`.
 
 Pozostałe odpowiedniki `.bat`:
 
@@ -64,10 +65,15 @@ fish Python/Start_REPL.fish             # sam REPL Pythona
 
 ## Uwaga: netflix.py na Linuxie
 
-`netflix.py` celowo zostawiono bez zmian (zgodnie z poleceniem), a używa on
-`ctypes.windll.user32` (`GetSystemMetrics`, `MessageBoxW`) — to API tylko
-Windows. Na Linuxie ten plik zatrzyma się więc na linii z `ctypes.windll`
-(`AttributeError: module 'ctypes' has no attribute 'windll'`), mimo że
-launcher `.sh`/`.fish` działa poprawnie. Żeby okno Netflixa działało na
-Linuxie, trzeba kiedyś pozwolić zmodyfikować sam `netflix.py`
-(np. wykrywanie rozmiaru ekranu przez X11/Wayland zamiast WinAPI).
+Pierwotny `netflix.py` używał `ctypes.windll.user32` (`GetSystemMetrics`,
+`MessageBoxW`) — API tylko Windows, przez co na Linuxie padał od razu
+(`AttributeError: module 'ctypes' has no attribute 'windll'`). Plik został
+więc minimalnie poprawiony (na wyraźną prośbę właściciela repo):
+
+- rozmiar ekranu: `get_screen_size()` — WinAPI na Windows (bez zmian),
+  Tk (X11/Wayland) na Linuxie, awaryjnie 1920×1080,
+- błąd uruchomienia: `MessageBoxW` tylko na Windows; na Linuxie komunikat
+  trafia na stderr, czyli do konsoli / pliku `Netflix.log`.
+
+Reszta pliku (opcje Chrome, ukrywanie scrollbarów, profil w katalogu `Data`)
+jest bez zmian, a wersja Windows zachowuje się tak jak oryginał.

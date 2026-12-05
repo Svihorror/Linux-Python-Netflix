@@ -1,4 +1,5 @@
 import os
+import sys
 import ctypes
 import subprocess
 from selenium import webdriver
@@ -10,8 +11,27 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 # Wymiary okna z projektu w Figmie ("Chrome • bez górnego paska": 1120 x 740)
 WIDTH, HEIGHT = 1120, 740
-screen_w = ctypes.windll.user32.GetSystemMetrics(0)
-screen_h = ctypes.windll.user32.GetSystemMetrics(1)
+
+
+def get_screen_size():
+    """Rozmiar ekranu: WinAPI na Windows, Tk na Linuxie, awaryjnie 1920x1080."""
+    if os.name == "nt":
+        return (
+            ctypes.windll.user32.GetSystemMetrics(0),
+            ctypes.windll.user32.GetSystemMetrics(1),
+        )
+    try:
+        import tkinter
+
+        root = tkinter.Tk()
+        size = (root.winfo_screenwidth(), root.winfo_screenheight())
+        root.destroy()
+        return size
+    except Exception:
+        return (1920, 1080)
+
+
+screen_w, screen_h = get_screen_size()
 pos_x = max(0, (screen_w - WIDTH) // 2)
 pos_y = max(0, (screen_h - HEIGHT) // 2)
 
@@ -47,10 +67,19 @@ try:
     driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": HIDE_SCROLLBAR_JS})
     driver.execute_script(HIDE_SCROLLBAR_JS)
 except Exception as e:
-    ctypes.windll.user32.MessageBoxW(
-        0,
-        f"Nie udało się uruchomić okna aplikacji Netflix.\n"
-        f"Upewnij się, że poprzednie okno aplikacji jest zamknięte.\n\nSzczegóły: {e}",
-        "Netflix App — Błąd uruchomienia",
-        0x10,
+    message = (
+        "Nie udało się uruchomić okna aplikacji Netflix.\n"
+        "Upewnij się, że poprzednie okno aplikacji jest zamknięte.\n\n"
+        f"Szczegóły: {e}"
     )
+    if os.name == "nt":
+        ctypes.windll.user32.MessageBoxW(
+            0,
+            message,
+            "Netflix App — Błąd uruchomienia",
+            0x10,
+        )
+    else:
+        # Linux: brak MessageBoxW - blad trafia na stderr (konsola / Netflix.log
+        # z launchera Start_Netflix.sh / Start_Netflix.fish).
+        print(message, file=sys.stderr)

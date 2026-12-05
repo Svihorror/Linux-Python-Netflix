@@ -11,3 +11,5 @@ __pycache__/
 
 # Dane uruchomieniowe netflix.py (katalog Data tworzony obok netflix.py)
 /Python/Scripts/Data/
+# Log z uruchamiania netflix.py w tle (Start_Netflix.sh/.fish)
+/Python/Scripts/Netflix.log
