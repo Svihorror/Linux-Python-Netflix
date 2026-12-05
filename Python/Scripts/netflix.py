@@ -45,10 +45,10 @@ options.add_argument("--hide-scrollbars")
 options.add_argument("--no-first-run")
 options.add_argument("--no-default-browser-check")
 # Ukrycie banera "Chrome do testowania..." (Chrome for Testing z Selenium Managera):
-# --disable-infobars chowa infobary nieinteraktywne, a --test-type=gpu pomija
-# w Chromium sam infobar Chrome for Testing.
+# --disable-infobars chowa infobary nieinteraktywne. --test-type=gpu celowo tu
+# nie ma: jako tryb testowy GPU otwiera zwykłe okno z paskiem kart/zakładek
+# zamiast okna aplikacji (--app bez górnego paska).
 options.add_argument("--disable-infobars")
-options.add_argument("--test-type=gpu")
 
 if os.name != "nt":
     # Zwykly Chrome/Chromium z systemu jest lepszy od Chrome for Testing
@@ -64,6 +64,8 @@ if os.name != "nt":
 options.add_experimental_option("excludeSwitches", ["enable-automation"])
 options.add_experimental_option("useAutomationExtension", False)
 options.add_experimental_option("detach", True)
+# Pasek zakladek (bookmarks bar) zawsze ukryty - okno aplikacji ma nie miec gornego paska.
+options.add_experimental_option("prefs", {"bookmark_bar.show_on_all_tabs": False})
 
 service = Service()
 if os.name == "nt":
