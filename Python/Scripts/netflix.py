@@ -1,5 +1,6 @@
 import os
 import sys
+import shutil
 import ctypes
 import subprocess
 from selenium import webdriver
@@ -43,6 +44,21 @@ options.add_argument(f"--window-position={pos_x},{pos_y}")
 options.add_argument("--hide-scrollbars")
 options.add_argument("--no-first-run")
 options.add_argument("--no-default-browser-check")
+# Ukrycie banera "Chrome do testowania..." (Chrome for Testing z Selenium Managera):
+# --disable-infobars chowa infobary nieinteraktywne, a --test-type=gpu pomija
+# w Chromium sam infobar Chrome for Testing.
+options.add_argument("--disable-infobars")
+options.add_argument("--test-type=gpu")
+
+if os.name != "nt":
+    # Zwykly Chrome/Chromium z systemu jest lepszy od Chrome for Testing
+    # pobieranego przez Selenium Managera (m.in. bez banera "do testowania"
+    # i z automatycznymi aktualizacjami), wiec preferujemy go, jesli istnieje.
+    for browser in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        binary = shutil.which(browser)
+        if binary:
+            options.binary_location = binary
+            break
 
 # Ukrycie komunikatu o automatyzacji
 options.add_experimental_option("excludeSwitches", ["enable-automation"])

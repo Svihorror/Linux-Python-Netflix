@@ -73,7 +73,11 @@ więc minimalnie poprawiony (na wyraźną prośbę właściciela repo):
 - rozmiar ekranu: `get_screen_size()` — WinAPI na Windows (bez zmian),
   Tk (X11/Wayland) na Linuxie, awaryjnie 1920×1080,
 - błąd uruchomienia: `MessageBoxW` tylko na Windows; na Linuxie komunikat
-  trafia na stderr, czyli do konsoli / pliku `Netflix.log`.
+  trafia na stderr, czyli do konsoli / pliku `Netflix.log`,
+- baner „Chrome do testowania…”: flagi `--disable-infobars` i `--test-type=gpu`
+  go ukrywają, a na Linuxie kod dodatkowo preferuje zwykły Chrome/Chromium
+  z systemu (`google-chrome`/`chromium` z PATH) zamiast Chrome for Testing
+  pobieranego przez Selenium Managera.
 
 Reszta pliku (opcje Chrome, ukrywanie scrollbarów, profil w katalogu `Data`)
 jest bez zmian, a wersja Windows zachowuje się tak jak oryginał.
