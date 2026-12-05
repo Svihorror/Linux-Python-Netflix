@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+
+# Zainstalowany tu Python 3.13 dla Linuxa (install_python_3.13.sh/.fish)
+# - nie trzymamy binarek interpretera w Git, instalator odtwarza je lokalnie.
+/Python/bin/
+/Python/lib/
+/Python/include/
+/Python/share/
+/Python/python/
+
+# Dane uruchomieniowe netflix.py (katalog Data tworzony obok netflix.py)
+/Python/Scripts/Data/

@@ -1,1 +1,73 @@
 # Linux-Python-Netflix
+
+Linuxowa wersja paczki **Python 3.13 Lekki Portable** (oryginalnie na Windows,
+z Dropboxa: `Python-3.13-Lekki-Portable-Win64`). Skrypty `.bat` zostały
+przepisane na `sh` i na **fish**, a plik `netflix.py` został skopiowany
+**bajt w bajt bez żadnych zmian** (nie ruszany).
+
+## Struktura
+
+```
+Python/
+├── install_python_3.13.sh      # instalator Pythona 3.13.x dla Linuxa (sh)
+├── install_python_3.13.fish    # instalator Pythona 3.13.x dla Linuxa (fish)
+├── Start_Python_Konsola.sh     # odpowiednik Start_Python_Konsola.bat
+├── Start_Python_Konsola.fish
+├── Start_REPL.sh               # odpowiednik Start_REPL.bat
+├── Start_REPL.fish
+└── Scripts/
+    ├── netflix.py              # oryginał z Dropboxa, nietknięty
+    ├── Start_Netflix.sh        # odpowiednik Start_Netflix.bat
+    └── Start_Netflix.fish
+```
+
+Zainstalowany interpreter trafia do `Python/bin/python` (obok `lib/`, `include/`)
+i jest w `.gitignore` — binarek Pythona nie trzymamy w Git, instalator odtwarza
+je lokalnie.
+
+## Instalacja Pythona 3.13 (Linux)
+
+Ta sama wersja co Windows Portable (3.13.x), pobierana jako przenośny
+CPython z `astral-sh/python-build-standalone` (GitHub Releases):
+
+```sh
+fish Python/install_python_3.13.fish
+# albo:
+sh Python/install_python_3.13.sh
+```
+
+Wymaga: `curl` i `tar`. Ponowna instalacja: `FORCE=1 fish Python/install_python_3.13.fish`.
+
+## Uruchomienie Netflixa
+
+```sh
+fish Python/Scripts/Start_Netflix.fish
+# albo:
+sh Python/Scripts/Start_Netflix.sh
+```
+
+Jak `.bat`, launcher:
+
+1. szuka Pythona: najpierw `Python/bin/python` (przenośny 3.13), potem
+   `python3`/`python` z PATH,
+2. sprawdza `import selenium` i w razie potrzeby instaluje selenium przez pip
+   (odpowiednik fragmentu `.bat` z `errorlevel`),
+3. uruchamia `netflix.py` w tle (odpowiednik `start "" pythonw ...`).
+
+Pozostałe odpowiedniki `.bat`:
+
+```sh
+fish Python/Start_Python_Konsola.fish   # konsola z PATH na Python/bin i Python/Scripts
+fish Python/Start_REPL.fish             # sam REPL Pythona
+# odpowiedniki sh: Start_Python_Konsola.sh / Start_REPL.sh
+```
+
+## Uwaga: netflix.py na Linuxie
+
+`netflix.py` celowo zostawiono bez zmian (zgodnie z poleceniem), a używa on
+`ctypes.windll.user32` (`GetSystemMetrics`, `MessageBoxW`) — to API tylko
+Windows. Na Linuxie ten plik zatrzyma się więc na linii z `ctypes.windll`
+(`AttributeError: module 'ctypes' has no attribute 'windll'`), mimo że
+launcher `.sh`/`.fish` działa poprawnie. Żeby okno Netflixa działało na
+Linuxie, trzeba kiedyś pozwolić zmodyfikować sam `netflix.py`
+(np. wykrywanie rozmiaru ekranu przez X11/Wayland zamiast WinAPI).
